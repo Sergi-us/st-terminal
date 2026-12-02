@@ -1,125 +1,172 @@
-# st-terminal
-Beautiful, elegant, super fast and functional terminal emulator
+# 🖥️ st - Simple Terminal (V0.9.3)
 
-![Shot-2025-05-01-102324](https://github.com/user-attachments/assets/d4f322e2-405d-4111-a395-f469cd2ddc9f)
+**Sergi's Build mit Kitty-Grafik und Patches für SARBS**
 
-My build is based entirely on [St-Graphics](https://github.com/sergei-grechanik/st-graphics). Specifically, on the [graphics-with-patches](https://github.com/sergei-grechanik/st-graphics/tree/graphics-with-patches) branch.
+> **🔄 Umzug zu Codeberg**: Die aktive Entwicklung und Kollaboration findet jetzt auf [Codeberg](https://codeberg.org/Sergius/st-terminal) statt. GitHub dient nur als Mirror.
+>
+> **📦 Hauptprojekt**: [SARBS](https://codeberg.org/Sergius/SARBS) - [Homepage](https://sarbs.xyz/sarbs/)
+>
+> **🧬 Originalcode**: [st (suckless.org)](https://st.suckless.org/)
 
-Patches removed: Alpha, External pipe.
+Minimalistischer Terminal Emulator mit Kitty-Grafikprotokoll, praktischen Patches und voller Tastatursteuerung.
 
-### Patches included in this setup
+## 🧬 Herkunft & Fork-Kette
 
-- [Kitty graphics protocol](https://github.com/sergei-grechanik/st-graphics) - Images in your terminal, just like kitty, just like a modern terminal emulator.
-- [Boxdraw](https://st.suckless.org/patches/boxdraw)
-- [xresources with signal reloading](https://st.suckless.org/patches/xresources-with-reload-signal/) - Configure st via Xresources and signal reloading.
-- [Alpha](https://st.suckless.org/patches/alpha/) - allows users to change the opacity of the background.
-- [Scrollback](https://st.suckless.org/patches/scrollback)
-- [Wide glyph support](https://st.suckless.org/patches/glyph_wide_support/) - Fixes wide glyphs truncation
-- [Ligatures](https://st.suckless.org/patches/ligatures) - Proper drawing of ligatures.
-- [Appsync](https://st.suckless.org/patches/sync/) - Better draw timing to reduce flicker/tearing and improve animation smoothness.
-- [Blinking cursor](https://st.suckless.org/patches/blinking_cursor/) - Allows the use of a blinking cursor.
-- [Desktop entry](https://st.suckless.org/patches/desktopentry/) - This enables to find st in a graphical menu and to display it with a nice icon.
-- [Drag n drop](https://st.suckless.org/patches/drag-n-drop/) - This patch adds [XDND Drag-and-Drop](https://www.freedesktop.org/wiki/Specifications/XDND/) support for st.
-- [Dynamic cursor color](https://st.suckless.org/patches/dynamic-cursor-color/) - Swaps the colors of your cursor and the character you're currently on (much like alacritty).
-- [Bold is not bright](https://st.suckless.org/patches/bold-is-not-bright/) - This patch makes bold text rendered simply as bold, leaving the color unaffected.
-- [swap mouse](https://st.suckless.org/patches/swapmouse/) - This patch changes the mouse shape to the global default when the running program subscribes for mouse events, for instance, in programs like ranger, yazi and fzf.
-- [Unfocused-cursor](https://st.suckless.org/patches/unfocused_cursor/) - Removes the outlined rectangle, making the cursor invisible when the window is unfocused.
-- [AnyGeometry](https://st.suckless.org/patches/anygeometry/) - This patch allows you to set st's width and height as pixels instead of cells
+Dieser Build steht auf den Schultern anderer – vielen Dank an alle Maintainer!
 
-### Patches and changes that are included in the graphics implementation
-
-This fork includes some patches and features that are not graphics-related
-per se, but are hard to disentangle from the graphics implementation:
-- [Anysize](https://st.suckless.org/patches/anysize/) - this patch is applied
-  and on by default. If you want the "expected" anysize behavior (no centering),
-  set `anysize_halign` and `anysize_valign` to zero in `config.h`.
-- Support for several XTWINOPS control sequences to query information that is
-  sometimes required for image display (like cell size in pixels).
-- Support for decoration (underline) color and style. The decoration color is
-  used to specify the placement id in Unicode placeholders, so it's hard to make
-  them separate. The behavior of the underline is different from the upstream
-  st: it's drawn behind the text and the thickness depends on the font size. You
-  may need to tweak the code in `xdrawglyphfontspecs` in `x.c` if you don't like
-  it.
-
-### Default Keybindings<br>
-
-<pre>
-(Zoom)
-alt  + comma            Zoom in <br>
-alt  + .                Zoom out <br>
-alt  + g                Reset Zoom<br>
-</pre>
-
-### Installation
-
-You may need these dependencies first.
-
-```txt
-# Void
-xbps-install libXft-devel libX11-devel harfbuzz-devel libXext-devel libXrender-devel libXinerama-devel gd-devel
-
-# Debian (and ubuntu probably)
-apt install build-essential libxft-dev libharfbuzz-dev libgd-dev
-
-# Nix
-nix develop github:siduck/st
-
-# Arch
-pacman -S gd
-
-# Fedora (or Red-Hat based)
-dnf install gd-devel libXft-devel
-
-# SUSE (or openSUSE)
-zypper in -t pattern devel_basis
-zypper in gd-devel libXft-devel harfbuzz-devel
-
-# Install font-symbola and libXft-bgra
+```
+suckless st
+└── sergei-grechanik/st-graphics
+    └── gh0stzk/st-terminal
+        └── Sergius/st-terminal
 ```
 
-There are two ways to do this.
+Kurz gesagt: **suckless** liefert die Basis, **sergei-grechanik** das Kitty-Grafikprotokoll und **gh0stzk** den Großteil der Patches sowie die Integration.
 
-1. Via Pacman, adding my repository. (Arch Linux)
+Ich kümmere mich um die deutsche Übersetzung, die Keybindings, die Skripte, fehlende Patches (aktuell: AnyGeometry) und die Anpassung für SARBS/DWM.
 
-Open /etc/pacman.conf and add my repo at the end:
+- **[suckless.org](https://st.suckless.org/)** – minimaler, schneller und hackbarer Ursprung.
+- **[sergei-grechanik](https://github.com/sergei-grechanik/st-graphics)** – Kitty-Grafikprotokoll und der `graphics-with-patches`-Branch.
+- **[gh0stzk](https://github.com/gh0stzk/st-terminal)** – `st-terminal`, Patch-Set und Integration.
+- **[Sergius](https://codeberg.org/Sergius)** – dieser Fork: Übersetzung, Keybindings, Skripte und Feinschliff.
 
-```ini
-[gh0stzk-dotfiles]
-SigLevel = Optional TrustAll
-Server = http://gh0stzk.github.io/pkgs/x86_64
-```
-Update the repositories, `sudo pacman -Syy` and now you can install it with `sudo pacman -S st-gh0stzk`
+## ✨ Features
 
-2. Compiling yourself (all distros)
+### Kitty-Grafik & Darstellung
+- **Kitty-Grafikprotokoll** – Bilder direkt im Terminal, inkl. `icat-mini.sh`
+- **Ligatures, Harfbuzz, Boxdraw** und Wide-Glyph-Support
+- **Alpha/Transparenz** – Standard `0.85`, dynamisch per Tastatur anpassbar
+- **Xresources** mit Signal-Reload für Fonts, Farben und Alpha
+- **Scrollback** – Mausrad und Vim-artige Tastatursteuerung
+- **Anysize & AnyGeometry** – flexible Fenstergeometrie
+- **Native Underline-Stile und -Farben** (SGR 4:x und 58:...)
 
+### Skripte & Zwischenablage
+- **`st-urlhandler`** – URLs öffnen, kopieren oder an einen Linkhandler geben
+- **`st-copyout`** – Ausgabe eines Befehls aus dem Scrollback kopieren
+- **`st-embedintabbed`** – aktuelles Fenster in `tabbed` einbetten
+- **Copy/Paste** – Tastatur, Maus und Zwischenablage
+
+Für die Skripte werden `rofi`, `xclip` und `xdg-open` benötigt; für den Linkhandler (<kbd>Alt</kbd>+<kbd>X</kbd>) zusätzlich `linkhandler` im `$PATH`. `st-embedintabbed` braucht `xdotool`, `tabbed` und `notify-send`.
+
+## ⌨️ Keybindings
+
+`Alt` ist die Mod-Taste. Die vollständige Liste steht in [config.h](config.h).
+
+| Tasten | Funktion |
+| --- | --- |
+| <kbd>Alt</kbd>+<kbd>L</kbd> | URL öffnen (Rofi) |
+| <kbd>Alt</kbd>+<kbd>X</kbd> | URL an Linkhandler übergeben |
+| <kbd>Alt</kbd>+<kbd>Y</kbd> | URL kopieren |
+| <kbd>Alt</kbd>+<kbd>O</kbd> | Befehlsausgabe kopieren |
+| <kbd>Alt</kbd>+<kbd>C</kbd> / <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> | Kopieren |
+| <kbd>Alt</kbd>+<kbd>V</kbd> / <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> / <kbd>Shift</kbd>+<kbd>Einfg</kbd> | Einfügen |
+| <kbd>Alt</kbd>+<kbd>K</kbd>/<kbd>J</kbd> | Scrollback zeilenweise |
+| <kbd>Alt</kbd>+<kbd>U</kbd>/<kbd>D</kbd> | Scrollback halbe Seite |
+| <kbd>Alt</kbd>+<kbd>Bild↑</kbd>/<kbd>Bild↓</kbd> | Scrollback seitenweise |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> oder <kbd>K</kbd>/<kbd>J</kbd> | Zoom eine Stufe |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd>/<kbd>D</kbd> | Zoom zwei Stufen |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Pos1</kbd> | Zoom zurücksetzen |
+| <kbd>Alt</kbd>+<kbd>A</kbd>/<kbd>S</kbd> | Alpha erhöhen/verringern |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> | Fenster in `tabbed` einbetten |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F1</kbd> | Grafik-Debug umschalten |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F6</kbd>/<kbd>F7</kbd>/<kbd>F8</kbd> | Grafikstatus / Bilder entladen / Bilder anzeigen |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+Rechtsklick | Bild in `feh` anzeigen |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+Mittelklick | Bildinformationen anzeigen |
+
+## 🩹 Patches
+
+Die Patch-Basis stammt von `st-graphics` und `st-terminal`; dieser Fork ergänzt nur noch fehlende Patches.
+
+| Bereich | Enthalten |
+| --- | --- |
+| Grafik | Kitty graphics, Boxdraw, Ligatures, Harfbuzz, Wide-Glyph, Anysize, [AnyGeometry](https://st.suckless.org/patches/anygeometry/) |
+| Komfort | Scrollback, Alpha, Xresources, Blinking Cursor, Desktop Entry, Drag & Drop, Dynamic Cursor Color |
+| Integration | Externalpipe, `st-urlhandler`, `st-copyout`, `st-embedintabbed` |
+
+Details und die vollständigen Patch-Listen stehen bei [sergei-grechanik](https://github.com/sergei-grechanik/st-graphics) und [gh0stzk](https://github.com/gh0stzk/st-terminal).
+
+## ⚡ Installation
+
+### Automatisch mit SARBS (empfohlen)
+Wird durch das [SARBS-Installationsskript](https://codeberg.org/Sergius/SARBS) automatisch eingerichtet.
+
+### Manuell
 ```bash
-git clone https://github.com/gh0stzk/st-terminal.git
+git clone https://codeberg.org/Sergius/st-terminal.git
 cd st-terminal
 make
-
-# or Install on your system directly
-
 sudo make install
 ```
-### Apply your own colorscheme and font.
 
-By default, the terminal comes with the Catppuccin Mocha colorscheme and the JetBrainsMono Nerd Font font, but you can change it to your preferences:
+### Abhängigkeiten
+- X11: `libX11`, `libXft`, `libXrender`
+- `fontconfig`, `freetype2`, `harfbuzz`
+- `imlib2`, `zlib`
+- Für die Skripte: `rofi`, `xclip`, `xdg-open`; optional `xdotool`, `tabbed`, `libnotify`
+
+## 🛠️ Konfiguration
+
+Die Grundeinstellungen stehen in [config.h](config.h): Font, Farben, Shell, Alpha und Keybindings. Nach Änderungen neu bauen und installieren:
 
 ```bash
-# Copy the Xresources file from this repository, and paste it into your HOME or wherever you want
-# Edit it to your liking
-# Now reload the config.
-
-xrdb -merge pathToXresourcesFile && killall -USR1 st
+sudo make clean install
 ```
 
-From [siduck](https://github.com/siduck/st) repo:
+### Xresources
+Font, Farben und Alpha können auch über Xresources gesetzt werden (`st.font`, `st.foreground`, `st.background`, `st.alpha`, `st.color0`–`st.color255`, …). Nach Änderungen:
 
-## Ram usage comparison with other terminals and speed test
+```bash
+xrdb ~/.Xresources
+killall -USR1 st
+```
 
-<img src="https://raw.githubusercontent.com/siduck/dotfiles/all/rice%20flex/terminal_ramUsage.jpg"> <br><br>
-<img src="https://raw.githubusercontent.com/siduck/dotfiles/all/rice%20flex/speedTest.png"> <br><br>
-<img src="https://raw.githubusercontent.com/siduck/dotfiles/all/rice%20flex/speedTest1.png"> <br>
+### Transparenz
+Der Alpha-Wert liegt zwischen `0` (transparent) und `1` (opak), Standard ist `0.85`:
 
-( note : This benchmark was done on my low-end machine which has a pentium cpu so the speed results might vary )
+```sh
+st.alpha: 0.85
+```
+
+Per Tastatur: <kbd>Alt</kbd>+<kbd>A</kbd> erhöht den Wert, <kbd>Alt</kbd>+<kbd>S</kbd> verringert ihn.
+
+## 🎨 Integration mit hellwal/pywal
+
+Farben von [hellwal](https://github.com/danihek/hellwal) oder [pywal](https://github.com/dylanaraps/pywal) werden über Xresources eingebunden:
+
+```bash
+wal -i /pfad/zum/bild.jpg      # pywal
+hellwal -i /pfad/zum/bild.jpg  # hellwal
+```
+
+Je nach Setup werden die Farben direkt übernommen; ansonsten mit `killall -USR1 st` neu laden.
+
+## 📚 Weitere SARBS-Komponenten
+
+- **[SARBS Hauptprojekt](https://codeberg.org/Sergius/SARBS)** - Auto-Rice Bootstrapping
+- **[dotfiles](https://codeberg.org/Sergius/dotfiles)** - Konfigurationsdateien
+- **[dwm](https://codeberg.org/Sergius/dwm)** - Window Manager
+- **[st-terminal](https://codeberg.org/Sergius/st-terminal)** - dieser Terminal Emulator
+- **[dmenu](https://codeberg.org/Sergius/dmenu)** - Application Launcher
+- **[dwmblocks-async](https://codeberg.org/Sergius/dwmblocks-async)** - Statusbar
+- **[surf](https://codeberg.org/Sergius/surf)** - Web Browser
+- **[tabbed](https://codeberg.org/Sergius/tabbed)** - Tab Interface
+
+## 🤝 Credits
+
+- **[suckless.org](https://st.suckless.org/)** – Original st
+- **[sergei-grechanik](https://github.com/sergei-grechanik/st-graphics)** – Kitty-Grafikprotokoll und `graphics-with-patches`
+- **[gh0stzk](https://github.com/gh0stzk/st-terminal)** – `st-terminal`, Patch-Set und Integration
+
+Danke an alle, die dieses Projekt möglich gemacht haben!
+
+## 📄 Lizenz
+
+Siehe [LICENSE](LICENSE) Datei.
+
+---
+
+**📧 Kontakt**:
+- [Codeberg Issues](https://codeberg.org/Sergius/st-terminal/issues)
+- [GitHub Issues](https://github.com/Sergi-us/st-terminal/issues) (Mirror)
+- [SARBS Homepage](https://sarbs.xyz/kontakt/)
