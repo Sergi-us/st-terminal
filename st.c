@@ -158,6 +158,7 @@ typedef struct {
 	size_t len;            /* raw string length */
 	char priv;
 	int arg[ESC_ARG_SIZ];
+	char sep[ESC_ARG_SIZ]; /* separator before each argument */
 	int narg;              /* nb of args */
 	char mode[2];
 } CSIEscape;
@@ -1311,9 +1312,9 @@ csiparse(void)
 {
 	char *p = csiescseq.buf, *np;
 	long int v;
-	int sep = ';'; /* colon or semi-colon, but not both */
 
 	csiescseq.narg = 0;
+	csiescseq.sep[0] = ';';
 	if (*p == '?') {
 		csiescseq.priv = 1;
 		p++;
@@ -1327,11 +1328,15 @@ csiparse(void)
 			v = 0;
 		if (v == LONG_MAX || v == LONG_MIN)
 			v = -1;
-		csiescseq.arg[csiescseq.narg++] = v;
+		csiescseq.arg[csiescseq.narg] = v;
 		p = np;
-		if (sep == ';' && *p == ':')
-			sep = ':'; /* allow override to colon once */
-		if (*p != sep || csiescseq.narg == ESC_ARG_SIZ)
+		if (csiescseq.narg + 1 < ESC_ARG_SIZ)
+			csiescseq.sep[csiescseq.narg + 1] = *p;
+		csiescseq.narg++;
+		/* SGR erlaubt Parameter mit ';' und Subparameter mit ':'. */
+		if (*p != ';' && *p != ':')
+			break;
+		if (csiescseq.narg == ESC_ARG_SIZ)
 			break;
 		p++;
 	}
@@ -1603,23 +1608,36 @@ tdefcolor(const int *attr, int *npar, int l)
 	uint r, g, b;
 
 	switch (attr[*npar + 1]) {
-	case 2: /* direct color in RGB space */
-		if (*npar + 4 >= l) {
+	case 2: { /* direct color in RGB space */
+		/* 38;2;r;g;b, 38:2:r:g:b oder 38:2::r:g:b. Bei der
+		 * Colon-Form kann ein optionales Farbraum-Feld vorhanden
+		 * sein; die Separatoren sagen uns, wo die Gruppe endet. */
+		int start = *npar + 1;
+		int base = start + 1;
+		if (csiescseq.sep[start] == ':') {
+			int end = start;
+			while (end + 1 < l && csiescseq.sep[end + 1] == ':')
+				end++;
+			if (end - start + 1 >= 5)
+				base++;
+		}
+		if (l - base < 3) {
 			fprintf(stderr,
 				"erresc(38): Incorrect number of parameters (%d)\n",
 				*npar);
 			break;
 		}
-		r = attr[*npar + 2];
-		g = attr[*npar + 3];
-		b = attr[*npar + 4];
-		*npar += 4;
+		r = attr[base];
+		g = attr[base + 1];
+		b = attr[base + 2];
+		*npar = base + 2;
 		if (!BETWEEN(r, 0, 255) || !BETWEEN(g, 0, 255) || !BETWEEN(b, 0, 255))
 			fprintf(stderr, "erresc: bad rgb color (%u,%u,%u)\n",
 				r, g, b);
 		else
 			idx = TRUECOLOR(r, g, b);
 		break;
+	}
 	case 5: /* indexed color */
 		if (*npar + 2 >= l) {
 			fprintf(stderr,
@@ -1679,7 +1697,9 @@ tsetattr(const int *attr, int l)
 			break;
 		case 4:
 			term.c.attr.mode |= ATTR_UNDERLINE;
-			if (i + 1 < l) {
+			/* Nur ein Colon-Subparameter ist ein Unterstreichungs-
+			 * stil; 4;1 bedeutet z. B. Unterstrich + fett. */
+			if (i + 1 < l && csiescseq.sep[i + 1] == ':') {
 				idx = attr[++i];
 				if (BETWEEN(idx, 1, 5)) {
 					tsetdecorstyle(&term.c.attr, idx);
@@ -2394,6 +2414,59 @@ strparse(void)
 			return;
 		*p++ = '\0';
 	}
+}
+
+void
+externalpipe(const Arg *arg)
+{
+	int to[2];
+	char buf[UTF_SIZ];
+	void (*oldsigpipe)(int);
+	Glyph *bp, *end;
+	int lastpos, n, newline;
+
+	if (pipe(to) == -1)
+		return;
+
+	switch (fork()) {
+	case -1:
+		close(to[0]);
+		close(to[1]);
+		return;
+	case 0:
+		dup2(to[0], STDIN_FILENO);
+		close(to[0]);
+		close(to[1]);
+		execvp(((char **)arg->v)[0], (char **)arg->v);
+		fprintf(stderr, "st: execvp %s\n", ((char **)arg->v)[0]);
+		perror("failed");
+		exit(0);
+	}
+
+	close(to[0]);
+	/* ignore sigpipe for now, in case child exists early */
+	oldsigpipe = signal(SIGPIPE, SIG_IGN);
+	newline = 0;
+	for (n = 0; n < term.row; n++) {
+		bp = TLINE(n);
+		lastpos = MIN(tlinelen(n) + 1, term.col) - 1;
+		if (lastpos < 0)
+			break;
+		end = &bp[lastpos + 1];
+		for (; bp < end; ++bp)
+			if (xwrite(to[1], buf, utf8encode(bp->u, buf)) < 0)
+				break;
+		if ((newline = TLINE(n)[lastpos].mode & ATTR_WRAP))
+			continue;
+		if (xwrite(to[1], "\n", 1) < 0)
+			break;
+		newline = 0;
+	}
+	if (newline)
+		(void)xwrite(to[1], "\n", 1);
+	close(to[1]);
+	/* restore */
+	signal(SIGPIPE, oldsigpipe);
 }
 
 void
