@@ -10,10 +10,14 @@ static char *font = "JetBrainsMono NF:style=ExtraLight:size=10:antialias=true:au
  * Zusatzschriften fuer Zeichen, die in der Hauptschrift fehlen (z. B. Emoji).
  * Xft rendert OpenMoji monochrom; farbige Emoji-Fonts (Noto Color Emoji,
  * JoyPixels) werden von Xft in der Regel nicht farbig dargestellt.
+ * Wichtig: die Black-/glyf-Variante erzwingen. Die Color-Variante
+ * (OpenMoji Color, COLR/SVG) liefert bei Xft/FreeType Glyph-Indizes, aber
+ * keine sichtbare Ausgabe. Fontconfig 45-generic/60-generic ordnet
+ * "OpenMoji" als Emoji-Familie ein und bevorzugt dabei automatisch die
+ * Color-Variante; :color=false waehlt zuverlaessig OpenMoji Black.
  */
 static char *font2[] = {
-	"Noto Color Emoji:style=Regular",
-	"OpenMoji:style=Regular:size=10:antialias=true:autohint=true",
+	"OpenMoji Black:style=Regular:color=false:size=10:antialias=true:autohint=true",
 };
 static int borderpx = 2;
 
